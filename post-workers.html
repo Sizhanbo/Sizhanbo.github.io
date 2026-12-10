@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>从 Workers 入门 Cloudflare · Sizhanbo 的博客</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Sizhanbo<span>.blog</span></a>
+      <nav class="nav">
+        <a href="index.html">首页</a>
+        <a href="interview.html">面试宝典</a>
+        <a href="index.html#projects">项目</a>
+        <a href="about.html">关于</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article">
+    <h1>从 Workers 入门 Cloudflare：一个免费的全栈玩具</h1>
+    <div class="meta">2026-12-10 · Cloudflare</div>
+
+    <p>Cloudflare 早就不是那个"只做 CDN 和 WAF"的公司了。打开它的控制台侧边栏，你会看到一整排东西：Workers、R2、D1、KV、Workers AI、Zero Trust……对免费账户来说，这几乎是一套可以随便折腾的云。</p>
+
+    <h2>核心积木</h2>
+    <ul>
+      <li><strong>Workers</strong>：在边缘节点跑的 JS，写一个函数就是一个 API 或网页，免费账户每天约 10 万次请求。</li>
+      <li><strong>Pages</strong>：静态前端托管，连上 Git 仓库，push 即部署。</li>
+      <li><strong>D1</strong>：SQLite 数据库，配合 Workers 就是完整后端。</li>
+      <li><strong>R2</strong>：对象存储，S3 兼容，还不收出站流量费。</li>
+      <li><strong>KV</strong>：低延迟键值存储，适合缓存配置。</li>
+    </ul>
+
+    <h2>一个最小例子</h2>
+    <p>一个 Worker 本质就是一个处理请求的函数：</p>
+    <pre><code>export default {
+  async fetch(request) {
+    return new Response("Hello from the edge!", {
+      headers: { "content-type": "text/plain" },
+    });
+  },
+};</code></pre>
+    <p>部署后你就有了一个全球可访问的地址，延迟极低，因为代码跑在离用户最近的节点上。</p>
+
+    <h2>最实用的一块：Tunnel</h2>
+    <blockquote>把家里/内网的服务安全暴露到公网，不用开端口、不用公网 IP。</blockquote>
+    <p>装一个 <code>cloudflared</code>，就能把本地的 NAS、Ollama、数据库面板挂到公网域名下，个人使用免费。对本地服务一堆的人来说，这是 Cloudflare 最"立等可取"的价值。</p>
+
+    <a class="back" href="index.html">← 返回首页</a>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap"><p>© 2026 Sizhanbo · Powered by GitHub Pages</p></div>
+  </footer>
+
+
+<!-- AI 客服气泡 -->
+<style>
+#aic-bubble{position:fixed;right:22px;bottom:22px;width:56px;height:56px;border-radius:50%;background:#2f6fed;color:#fff;border:0;cursor:pointer;box-shadow:0 8px 24px rgba(47,111,237,.35);font-size:24px;display:flex;align-items:center;justify-content:center;z-index:99999}
+#aic-bubble:hover{transform:scale(1.05)}
+#aic-panel{position:fixed;right:22px;bottom:90px;width:340px;max-width:calc(100vw - 32px);height:460px;max-height:calc(100vh - 120px);background:#fff;border:1px solid #e4e7ec;border-radius:16px;box-shadow:0 16px 48px rgba(16,24,40,.18);display:none;flex-direction:column;overflow:hidden;z-index:99999;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,Arial,sans-serif}
+#aic-panel.open{display:flex}
+#aic-head{background:#2f6fed;color:#fff;padding:14px 16px;font-weight:600;display:flex;justify-content:space-between;align-items:center;font-size:15px}
+#aic-head small{font-weight:400;opacity:.85;font-size:12px}
+#aic-close{cursor:pointer;opacity:.9;font-size:16px}
+#aic-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#fafbfc}
+.aic-msg{max-width:82%;padding:9px 13px;border-radius:12px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
+.aic-me{align-self:flex-end;background:#2f6fed;color:#fff;border-bottom-right-radius:4px}
+.aic-ai{align-self:flex-start;background:#eef1f6;color:#1f2328;border-bottom-left-radius:4px}
+#aic-form{display:flex;gap:8px;padding:10px;border-top:1px solid #e4e7ec;background:#fff}
+#aic-input{flex:1;padding:10px 12px;border:1px solid #e4e7ec;border-radius:10px;font-size:14px;outline:none}
+#aic-input:focus{border-color:#2f6fed}
+#aic-send{padding:0 16px;border:0;border-radius:10px;background:#2f6fed;color:#fff;cursor:pointer;font-size:14px}
+</style>
+<button id="aic-bubble" aria-label="打开 AI 助手">💬</button>
+<div id="aic-panel">
+  <div id="aic-head"><span>AI 助手 <small>· Workers AI</small></span><span id="aic-close">✕</span></div>
+  <div id="aic-log"></div>
+  <form id="aic-form"><input id="aic-input" placeholder="问点什么…" autocomplete="off"/><button id="aic-send" type="submit">发送</button></form>
+</div>
+<script>
+(function(){
+  var API="https://cf-ai-chat.sizhanbo.workers.dev/api/chat";
+  var panel=document.getElementById('aic-panel'),log=document.getElementById('aic-log'),inp=document.getElementById('aic-input'),hist=[];
+  function add(role,text){var d=document.createElement('div');d.className='aic-msg '+(role==='user'?'aic-me':'aic-ai');d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
+  document.getElementById('aic-bubble').onclick=function(){panel.classList.toggle('open');if(panel.classList.contains('open')&&!log.children.length){add('ai','你好，我是博客的 AI 助手，有什么想了解的？');}inp.focus();};
+  document.getElementById('aic-close').onclick=function(){panel.classList.remove('open');};
+  document.getElementById('aic-form').addEventListener('submit',async function(e){e.preventDefault();var t=inp.value.trim();if(!t)return;add('user',t);hist.push({role:'user',content:t});inp.value='';var ph=add('ai','正在思考…');try{var r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:hist})});var d=await r.json();var rep=d.reply||d.error||'(无响应)';ph.textContent=rep;hist.push({role:'assistant',content:rep});}catch(err){ph.textContent='出错了：'+err;}});
+})();
+</script>
+
+</body>
+</html>
